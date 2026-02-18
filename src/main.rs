@@ -102,7 +102,7 @@ async fn transcribe(
     while let Some(item) = payload.next().await {
         match item {
             Ok(mut field) => {
-                let name = field.name().to_string();
+                let name = field.name().unwrap_or_default().to_string();
                 match name.as_str() {
                     "audio" => {
                         while let Some(chunk) = field.next().await {
@@ -213,10 +213,7 @@ async fn transcribe(
 async fn main() -> std::io::Result<()> {
     dotenvy::dotenv().ok();
 
-    if std::env::var("RUST_LOG").is_err() {
-        std::env::set_var("RUST_LOG", "info");
-    }
-    env_logger::init();
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     // Load whisper model
     let model_path = std::env::var("WHISPER_MODEL_PATH")
